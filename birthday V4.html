@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 20 - Rahmad M.</title>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Merriweather:ital,wght@1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-purple: #bc13fe;
+            --bright-purple: #d161ff;
+            --wa-green: #25D366;
+            --bg-dark: #0a0a0a;
+            --pure-white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-dark); font-family: 'Inter', sans-serif; overflow-x: hidden; color: var(--pure-white); }
+
+        #ledCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        #flash-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 10000; opacity: 0; pointer-events: none; }
+
+        #opening-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+
+        #countdown-text { position: relative; font-size: clamp(3rem, 15vw, 7rem); color: var(--pure-white); font-weight: 800; z-index: 10; text-align: center; text-shadow: 0 0 30px var(--neon-purple); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        #main-content { display: none; opacity: 0; transition: opacity 1.5s ease; position: relative; }
+
+        .hero { height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        .story-box { background: rgba(255, 255, 255, 0.95); padding: 60px 40px; border-radius: 20px; box-shadow: 0 0 40px rgba(188, 19, 254, 0.3); text-align: center; margin-top: -100px; position: relative; z-index: 10; }
+        .story-text { font-family: 'Merriweather', serif; font-size: 1.7rem; font-style: italic; color: #333; line-height: 1.8; }
+
+        .section-title { text-align: center; margin: 80px 0 40px; font-weight: 800; font-size: 2rem; color: var(--bright-purple); text-transform: uppercase; letter-spacing: 4px; }
+
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 80px; }
+        
+        .card { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); color: white; padding: 40px; border-radius: 15px; border: 1px solid rgba(188, 19, 254, 0.3); transition: 0.4s; }
+        .card:hover { transform: translateY(-5px); border-color: var(--neon-purple); }
+    
+        .gallery { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 25px; 
+            padding: 20px 0 100px; 
+        }
+
+        .aesthetic-frame { 
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(10px); 
+            padding: 12px; 
+            border: 1px solid rgba(255,255,255,0.15); 
+            border-radius: 15px; 
+            transition: 0.5s ease;
+            overflow: hidden;
+        }
+
+        .aesthetic-frame img { 
+            width: 100%; 
+            height: 400px; 
+            object-fit: cover; 
+            border-radius: 10px; 
+            display: block;
+            transition: 0.5s ease;
+        }
+
+        .aesthetic-frame:hover { 
+            border-color: var(--neon-purple);
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(188, 19, 254, 0.2);
+        }
+
+        .aesthetic-frame:hover img {
+            transform: scale(1.05);
+        }
+
+        .form-section { padding: 100px 20px; background: rgba(255, 255, 255, 0.03); border-radius: 50px 50px 0 0; border-top: 1px solid var(--neon-purple); }
+        .form-container { max-width: 600px; margin: 0 auto; background: white; padding: 40px; border-radius: 20px; }
+        .form-container h2 { color: var(--bg-dark); text-align: center; margin-bottom: 25px; font-weight: 800; }
+        
+        button { width: 100%; padding: 20px; background: var(--neon-purple); color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+
+        footer { padding: 60px; text-align: center; color: #555; font-size: 0.8rem; }
+
+        @keyframes shockFlash {
+            0% { opacity: 0; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+        .active-flash { animation: shockFlash 0.8s ease-out forwards; }
+    </style>
+</head>
+<body>
+
+    <canvas id="ledCanvas"></canvas>
+    <div id="flash-overlay"></div>
+
+    <div id="opening-overlay">
+        <div id="countdown-text">3</div>
+    </div>
+
+    <div id="main-content">
+        <audio id="myAudio" loop>
+            <source src="Jamrud - Selamat Ulang Tahun Official Lyric Video.mp3" type="audio/mpeg">
+        </audio>
+
+        <section class="hero">
+            <div data-aos="zoom-out" data-aos-duration="2000">
+                <p style="letter-spacing: 8px; margin-bottom: 20px; color: var(--bright-purple);">CHAPTER 20</p>
+                <h1 style="font-weight: 800; font-size: 5rem;">RAHMAD MUSTAQIM</h1>
+            </div>
+        </section>
+
+        <div class="container">
+            <section class="story-box" data-aos="fade-up">
+                <p class="story-text">
+                    "10 Mei 2006, tepat di hari Rabu saya dilahirkan. Dengan tangisan pertama dan azan seorang ayah, saya mengenal dunia. Terima kasih untuk kedua orang tua yang telah merawatku hingga dewasa."
+                </p>
+            </section>
+
+            <h2 class="section-title" data-aos="fade-up">Special Thanks</h2>
+            <section class="grid-container">
+                <div class="card" data-aos="fade-right" data-aos-delay="100" style="border-left: 6px solid var(--wa-green);">
+                    <h3>Kakak Pertama</h3>
+                    <p>Terimakasih untuk kakak pertama <strong>YULIAN ARYANI</strong> yang sudah membantu sampai di titik ini.</p>
+                </div>
+                <div class="card" data-aos="fade-up" data-aos-delay="200" style="border-left: 6px solid var(--bright-purple);">
+                    <h3>Kakak Kedua</h3>
+                    <p>Terimakasih untuk kakak kedua <strong>EMA SAPUTRI</strong> yang selalu mensupport aku dari awal sampai akhir.</p>
+                </div>
+                <div class="card" data-aos="fade-left" data-aos-delay="300" style="border-left: 6px solid var(--wa-green);">
+                    <h3>Friends</h3>
+                    <p>Terimakasih juga untuk teman-teman yang di <strong>Sumatera</strong> dan <strong>Sulawesi</strong>.</p>
+                </div>
+            </section>
+
+            <h2 class="section-title" data-aos="fade-up">Visual Journey</h2>
+            <section class="gallery">
+                <div class="aesthetic-frame" data-aos="fade-up" data-aos-delay="100">
+                    <img src="IMG_20260501_125115_790.webp" alt="Rahmad 1">
+                </div>
+                <div class="aesthetic-frame" data-aos="fade-up" data-aos-delay="200">
+                    <img src="ChatGPT Image 7 Mei 2026, 22.17.48.png" alt="Rahmad 2">
+                </div>
+                <div class="aesthetic-frame" data-aos="fade-up" data-aos-delay="300">
+                    <img src="IMG-20260507-WA0026.jpg" alt="Rahmad 3">
+                </div>
+                <div class="aesthetic-frame" data-aos="fade-up" data-aos-delay="100">
+                    <img src="IMG-20260507-WA0013.jpg" alt="Rahmad 4">
+                </div>           
+            </section>
+        </div>
+
+        <section class="form-section">
+            <div class="form-container" data-aos="zoom-in">
+                <h2>Send Wishes ✨</h2>
+                <form action="https://formspree.io/f/xeenzqjr" method="POST">
+                    <input type="text" name="name" placeholder="Full Name" required style="width:100%; padding:15px; margin-bottom:15px; border-radius:10px; border:1px solid #ddd;">
+                    <input type="email" name="_replyto" placeholder="Email Address" required style="width:100%; padding:15px; margin-bottom:15px; border-radius:10px; border:1px solid #ddd;">
+                    <textarea name="message" rows="4" placeholder="Your wishes..." required style="width:100%; padding:15px; margin-bottom:15px; border-radius:10px; border:1px solid #ddd;"></textarea>
+                    <button type="submit">Send Message</button>
+                </form>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 RAHMAD M. | ALL RIGHTS RESERVED</p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        const canvas = document.getElementById('ledCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const particles = [];
+        for (let i = 0; i < 150; i++) {
+            particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, speed: 1.5 + Math.random() * 3.5, radius: 1.2, glow: 10 });
+        }
+
+        function drawRain() {
+            ctx.fillStyle = 'rgba(10, 10, 10, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                ctx.shadowBlur = p.glow; ctx.shadowColor = '#bc13fe'; ctx.fillStyle = '#d161ff';
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
+                p.y += p.speed; if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * canvas.width; }
+            });
+            ctx.shadowBlur = 0;
+            requestAnimationFrame(drawRain);
+        }
+        drawRain();
+
+        const countdownEl = document.getElementById('countdown-text');
+        const flashOverlay = document.getElementById('flash-overlay');
+        const overlay = document.getElementById('opening-overlay');
+        const mainContent = document.getElementById('main-content');
+        const audio = document.getElementById('myAudio');
+
+        let count = 3;
+        const timer = setInterval(() => {
+            count--;
+            if (count > 0) { countdownEl.innerText = count; }
+            else if (count === 0) { countdownEl.innerHTML = "HAPPY BIRTHDAY<br>RAHMAD.M"; }
+            else {
+                clearInterval(timer);
+                flashOverlay.classList.add('active-flash');
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    setTimeout(() => { mainContent.style.opacity = '1'; }, 50);
+                    AOS.init({ duration: 1200, once: true });
+                    audio.play().catch(e => console.log("Audio blocked"));
+                }, 400);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
